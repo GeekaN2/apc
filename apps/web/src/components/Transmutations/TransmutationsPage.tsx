@@ -56,7 +56,7 @@ const Details: React.FC<{ cell: Cell; names?: Names; now: number }> = ({
             <>
                 {silver(price.price)} ·{" "}
                 {price.manual ? (
-                    <span className="text-accent">{t("prices.own")}</span>
+                    <span className="text-accent-text">{t("prices.own")}</span>
                 ) : (
                     <PriceAge date={price.date} now={now} />
                 )}

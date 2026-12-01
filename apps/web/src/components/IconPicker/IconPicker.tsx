@@ -39,7 +39,7 @@ export function IconPicker<T extends string>({
                         onClick={() => onChange(option.id)}
                         className={`rounded-lg p-0.5 outline-offset-1 transition-colors focus-visible:outline-2 ${
                             selected
-                                ? "bg-accent-soft ring-2 ring-accent"
+                                ? "bg-focus/10 ring-2 ring-focus"
                                 : "opacity-80 hover:bg-default hover:opacity-100"
                         }`}
                     >

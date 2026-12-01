@@ -1,15 +1,23 @@
 @import "tailwindcss";
 @import "@heroui/styles";
 
-/* Lantern-inspired accents, paired with readable text in each theme. */
+@theme inline {
+    --color-accent-text: var(--accent-text);
+}
+
+/* Tangerine controls use light icons and a separate accent for text and focus. */
 :root {
-    --accent: #a43e15;
-    --accent-foreground: var(--snow);
+    --accent: #ce3e00;
+    --accent-foreground: #fffdf9;
+    --accent-hover: color-mix(in oklab, var(--accent) 94%, black);
+    --accent-text: #bd3900;
+    --focus: var(--accent);
 }
 
 :root[data-theme="dark"] {
-    --accent: #ffa36e;
-    --accent-foreground: var(--eclipse);
+    --accent: #c34b16;
+    --accent-text: #ff9a5c;
+    --focus: var(--accent-text);
 }
 
 html,

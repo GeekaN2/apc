@@ -373,7 +373,7 @@ export const ServersPage: React.FC = () => {
                         <li>
                             <a
                                 href="https://www.albion-online-data.com/client"
-                                className="text-accent underline"
+                                className="text-accent-text underline"
                             >
                                 {t("serversPage.getClient")}
                             </a>

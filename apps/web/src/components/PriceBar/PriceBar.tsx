@@ -71,7 +71,7 @@ const PriceInput: React.FC<{
             }}
             onBlur={() => setDraft(undefined)}
             className={`w-20 px-2 text-right text-sm tabular-nums ${
-                value === undefined ? "" : "text-accent"
+                value === undefined ? "" : "text-accent-text"
             }`}
         />
     );
