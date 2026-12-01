@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @import "@heroui/styles";
 
+/* Lantern-inspired accents, paired with readable text in each theme. */
+:root {
+    --accent: #a43e15;
+    --accent-foreground: var(--snow);
+}
+
+:root[data-theme="dark"] {
+    --accent: #ffa36e;
+    --accent-foreground: var(--eclipse);
+}
+
 html,
 body,
 #root {
