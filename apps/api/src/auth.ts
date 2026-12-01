@@ -1,7 +1,7 @@
 import * as schema from "@apc/db";
 import type { Db } from "@apc/db";
 import bcrypt from "bcryptjs";
-import { betterAuth } from "better-auth";
+import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { hashPassword, verifyPassword } from "better-auth/crypto";
 import { authPlugins } from "./authPlugins.ts";
@@ -12,8 +12,8 @@ import {
 } from "./discordRoles.ts";
 
 export interface AuthOptions {
-    /** Public URL of the API, e.g. http://127.0.0.1:4000 */
-    baseURL: string;
+    /** Public URL of the API or an allowlist of public hosts. */
+    baseURL: NonNullable<BetterAuthOptions["baseURL"]>;
     secret: string;
     /** Frontend origins allowed to send credentials */
     trustedOrigins?: string[];

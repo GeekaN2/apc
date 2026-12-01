@@ -7,6 +7,8 @@ import { type Auth, createAuth } from "../src/auth.ts";
 
 const ORIGIN = "http://localhost:5173";
 const PASSWORD = "old-password";
+const AUTH_SECRET = "test-secret-that-is-long-enough-for-better-auth";
+const DISCORD = { clientId: "discord-client", clientSecret: "discord-secret" };
 
 let db: Db;
 let close: () => Promise<void>;
@@ -59,9 +61,9 @@ beforeEach(async () => {
 
     auth = createAuth(db, {
         baseURL: "http://localhost:4000",
-        secret: "test-secret-that-is-long-enough-for-better-auth",
+        secret: AUTH_SECRET,
         trustedOrigins: [ORIGIN],
-        discord: { clientId: "discord-client", clientSecret: "discord-secret" },
+        discord: DISCORD,
     });
     app = createApp(db, { auth, trustedOrigins: [ORIGIN] });
 });
@@ -190,4 +192,43 @@ describe("new users", () => {
             "http://localhost:4000/api/auth/callback/discord",
         );
     });
+});
+
+it("uses the current public HTTPS host for Discord callbacks", async () => {
+    const hosts = ["albion-profit-calculator.com", "dev.albion-profit-calculator.com"];
+    const auth = createAuth(db, {
+        baseURL: { allowedHosts: hosts, protocol: "https" },
+        secret: AUTH_SECRET,
+        discord: DISCORD,
+    });
+    const proxyApp = createApp(db, {
+        auth,
+        trustedOrigins: hosts.map((host) => `https://${host}`),
+    });
+
+    for (const host of hosts) {
+        const origin = `https://${host}`;
+        const response = await proxyApp.request(
+            `http://${host}/api/auth/sign-in/social`,
+            {
+                method: "POST",
+                headers: {
+                    Host: host,
+                    Origin: origin,
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    provider: "discord",
+                    callbackURL: `${origin}/tree`,
+                }),
+            },
+        );
+
+        expect(response.status).toBe(200);
+        expect(response.headers.get("set-cookie")).toContain("__Secure-");
+        const { url } = (await response.json()) as { url: string };
+        expect(new URL(url).searchParams.get("redirect_uri")).toBe(
+            `${origin}/api/auth/callback/discord`,
+        );
+    }
 });

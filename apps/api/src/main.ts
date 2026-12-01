@@ -17,6 +17,9 @@ const port = Number(process.env.PORT ?? 4000);
 const hostname = process.env.HOST ?? "127.0.0.1";
 const { db, close } = createDb(required("DATABASE_URL"));
 const trustedOrigins = process.env.WEB_ORIGINS?.split(",").filter(Boolean);
+const allowedHosts = process.env.BETTER_AUTH_ALLOWED_HOSTS?.split(",")
+    .map((host) => host.trim())
+    .filter(Boolean);
 const discord =
     process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET
         ? {
@@ -36,7 +39,9 @@ const discordRoles =
         : undefined;
 
 const auth = createAuth(db, {
-    baseURL: process.env.BETTER_AUTH_URL ?? `http://${hostname}:${port}`,
+    baseURL: allowedHosts?.length
+        ? { allowedHosts, protocol: "https" }
+        : (process.env.BETTER_AUTH_URL ?? `http://${hostname}:${port}`),
     secret: required("BETTER_AUTH_SECRET"),
     trustedOrigins,
     discord,

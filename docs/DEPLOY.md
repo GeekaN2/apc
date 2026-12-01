@@ -1,8 +1,10 @@
 # Deploy
 
-Beta runs on the old production server next to the old calculator: Ubuntu 18.04,
-nginx, MongoDB and the old Nuxt site and API under root's pm2. Everything of APC
-runs as the `gpt` user:
+APC serves `albion-profit-calculator.com` and `dev.albion-profit-calculator.com`
+from the same build and API. The old Nuxt site and MongoDB API remain installed
+on the server under root's pm2. The public domain still routes `/api/data`,
+`/api/average_data` and `/api/transportations` to the old API for existing clients.
+Everything of APC runs as the `gpt` user:
 
 | Part          | Where                                                                 |
 | ------------- | --------------------------------------------------------------------- |
@@ -45,13 +47,15 @@ fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /
 echo '/swapfile none swap sw 0 0' >> /etc/fstab
 ```
 
-nginx: `deploy/nginx/dev.albion-profit-calculator.com` serves the web build and
-proxies `/api/` to the API. `/item-icons/` serves icons through an nginx disk
-cache capped at 1 GB in `/var/lib/nginx/apc-item-icons`. Successful images are
-cached for seven days on the server and one day in browsers. Icons are fetched
-on first use, and the cache persists across web releases. Install this nginx
-configuration and run `nginx -t && systemctl reload nginx` before publishing a
-web build that uses these image URLs.
+Install `deploy/nginx/apc-site.conf` in `/etc/nginx/snippets/` and
+`deploy/nginx/apc-item-icons-cache.conf` in `/etc/nginx/conf.d/`. Install the
+two hostname files in `/etc/nginx/sites-available/` and enable them in
+`/etc/nginx/sites-enabled/`. Both sites use their existing Certbot certificates.
+Run `nginx -t && systemctl reload nginx` to apply the configuration.
+
+`/item-icons/` shares a 1 GB nginx disk cache at `/var/lib/nginx/apc-item-icons`.
+Successful images are cached for seven days on the server and one day in
+browsers. The cache persists across releases.
 
 ## Once, as gpt
 
@@ -69,8 +73,8 @@ systemctl --user enable apc-api apc-ingest
 deploy/deploy.sh
 ```
 
-Users of the old calculator, read from MongoDB (3.6 on the server, hence the 5.x
-driver):
+Import accounts and settings from the old calculator before switching traffic.
+This can be rerun to pick up new records and preserves existing PostgreSQL rows:
 
 ```bash
 (set -a && source apps/api/.env && MONGO_URI=mongodb://… pnpm --filter @apc/db db:import-legacy)
@@ -79,8 +83,14 @@ driver):
 ## Discord
 
 `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` in `apps/api/.env` turn on Discord
-sign-in; the application needs the redirect
-`https://dev.albion-profit-calculator.com/api/auth/callback/discord`.
+sign-in. Register these redirects in the Discord application:
+
+- `https://albion-profit-calculator.com/api/auth/callback/discord`
+- `https://dev.albion-profit-calculator.com/api/auth/callback/discord`
+
+Set `BETTER_AUTH_ALLOWED_HOSTS=albion-profit-calculator.com,dev.albion-profit-calculator.com`
+and include both HTTPS origins in `WEB_ORIGINS`. Sign-in returns to the host it
+started on and each host keeps its own session cookie.
 
 `DISCORD_GUILD_ID` and `DISCORD_SUPPORTER_ROLE_IDS` (comma separated) make members
 with those roles supporters when they sign in or link Discord. The sign-in then
