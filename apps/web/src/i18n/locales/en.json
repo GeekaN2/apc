@@ -46,16 +46,6 @@
         "CLOTH": "Cloth",
         "STONEBLOCK": "Stone blocks"
     },
-    "cities": {
-        "Thetford": "Thetford",
-        "Lymhurst": "Lymhurst",
-        "Bridgewatch": "Bridgewatch",
-        "Martlock": "Martlock",
-        "Fort Sterling": "Fort Sterling",
-        "Caerleon": "Caerleon",
-        "Brecilien": "Brecilien",
-        "Black Market": "Black Market"
-    },
     "refining": {
         "resource": "Resource",
         "refineCity": "Refine in",

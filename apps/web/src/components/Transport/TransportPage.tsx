@@ -92,12 +92,11 @@ const SettingsPanel: React.FC = () => {
     const { t } = useTranslation();
     const settings = useTransportStore();
     const { update } = settings;
-    const cityOptions = <C extends City>(cities: readonly C[]) => [
-        { id: ANY as C | typeof ANY, label: t("transport.any") },
-        ...cities.map((city) => ({
-            id: city as C | typeof ANY,
-            label: t(`cities.${city as City}`),
-        })),
+    const cityOptions = <C extends City>(
+        cities: readonly C[],
+    ): { id: C | typeof ANY; label: string }[] => [
+        { id: ANY, label: t("transport.any") },
+        ...cities.map((city) => ({ id: city, label: city })),
     ];
 
     return (
@@ -145,11 +144,11 @@ const Price: React.FC<{ city: string; price: number; date: Date; now: number }> 
     date,
     now,
 }) => {
-    const { t, i18n } = useTranslation();
+    const { i18n } = useTranslation();
 
     return (
         <span className="whitespace-nowrap">
-            {t(`cities.${city as City}`)} {formatSilver(price, i18n.language)} ·{" "}
+            {city} {formatSilver(price, i18n.language)} ·{" "}
             <span className={isStale(date, now) ? "text-danger" : undefined}>
                 {formatAge(date, now, i18n.language)}
             </span>

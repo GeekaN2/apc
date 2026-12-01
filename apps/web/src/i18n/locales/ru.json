@@ -46,16 +46,6 @@
         "CLOTH": "Ткань",
         "STONEBLOCK": "Каменные блоки"
     },
-    "cities": {
-        "Thetford": "Тетфорд",
-        "Lymhurst": "Лимхерст",
-        "Bridgewatch": "Бриджвотч",
-        "Martlock": "Мартлок",
-        "Fort Sterling": "Форт Стерлинг",
-        "Caerleon": "Карлеон",
-        "Brecilien": "Бресилиэн",
-        "Black Market": "Чёрный рынок"
-    },
     "refining": {
         "resource": "Ресурс",
         "refineCity": "Перерабатывать в",

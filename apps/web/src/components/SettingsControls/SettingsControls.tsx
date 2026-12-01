@@ -1,5 +1,4 @@
 import { Label, ListBox, NumberField, Select, Switch } from "@heroui/react";
-import { useTranslation } from "react-i18next";
 import type { City } from "../../catalog/catalog";
 
 export function CitySelect<C extends City>({
@@ -13,8 +12,6 @@ export function CitySelect<C extends City>({
     cities: readonly C[];
     onChange: (city: C) => void;
 }) {
-    const { t } = useTranslation();
-
     return (
         <Select
             value={value}
@@ -33,8 +30,8 @@ export function CitySelect<C extends City>({
             <Select.Popover>
                 <ListBox>
                     {cities.map((id) => (
-                        <ListBox.Item key={id} id={id} textValue={t(`cities.${id}`)}>
-                            {t(`cities.${id}`)}
+                        <ListBox.Item key={id} id={id} textValue={id}>
+                            {id}
                             <ListBox.ItemIndicator />
                         </ListBox.Item>
                     ))}
