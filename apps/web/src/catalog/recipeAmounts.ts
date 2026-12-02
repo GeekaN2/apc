@@ -14,12 +14,11 @@ export function marketVariant(marketId: string) {
     const [id = "", level] = marketId.split("@");
     const prefix = /^T(\d)_/.exec(id);
     const suffix = /_T(\d)$/.exec(id);
+    // Without @N, LEVEL belongs to the item name (e.g. distinct fish sauces).
+    const base = level ? id.replace(/_LEVEL\d$/, "") : id;
 
     return {
-        key: id
-            .replace(/^T\d_/, "")
-            .replace(/_LEVEL\d$/, "")
-            .replace(/_T\d$/, ""),
+        key: base.replace(/^T\d_/, "").replace(/_T\d$/, ""),
         tier: Number(prefix?.[1] ?? suffix?.[1]) || undefined,
         enchantmentLevel: Number(level ?? 0),
     };
