@@ -20,7 +20,10 @@ export const TreeSettingsPanel: React.FC<{
         <section className="flex flex-col gap-4" aria-label={t("profit.settings")}>
             <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-medium">{t("profit.settings")}</h2>
-                <div className="flex min-w-0 items-center gap-1">
+                <div
+                    className="flex min-w-0 items-center gap-1"
+                    title={t("tree.saveSettings")}
+                >
                     <span
                         role="status"
                         title={t(`tree.saveStatus.${sync.status}`)}
@@ -38,7 +41,6 @@ export const TreeSettingsPanel: React.FC<{
                         size="sm"
                         isIconOnly
                         aria-label={t("tree.saveSettings")}
-                        title={t("tree.saveSettings")}
                         className="size-7 min-w-7 text-muted"
                         onPress={() => {
                             void sync.save();
