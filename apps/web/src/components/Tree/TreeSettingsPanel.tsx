@@ -1,4 +1,5 @@
 import { Button, Label, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { FloppyDisk } from "@gravity-ui/icons";
 import { useTranslation } from "react-i18next";
 import { CITIES, CRAFTING_CITIES } from "../../catalog/catalog";
 import { useTreeStore } from "../../store/tree";
@@ -17,22 +18,37 @@ export const TreeSettingsPanel: React.FC<{
 
     return (
         <section className="flex flex-col gap-4" aria-label={t("profit.settings")}>
-            <div className="flex flex-col gap-1.5">
-                <Button
-                    onPress={() => {
-                        void sync.save();
-                    }}
-                    isDisabled={sync.isPending || sync.status === "loading"}
-                    isPending={sync.status === "saving"}
-                >
-                    {t("tree.saveSettings")}
-                </Button>
-                <p
-                    role="status"
-                    className={`text-xs ${sync.status === "error" ? "text-danger" : "text-muted"}`}
-                >
-                    {t(`tree.saveStatus.${sync.status}`)}
-                </p>
+            <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-medium">{t("profit.settings")}</h2>
+                <div className="flex min-w-0 items-center gap-1">
+                    <span
+                        role="status"
+                        title={t(`tree.saveStatus.${sync.status}`)}
+                        className={`text-xs ${sync.status === "error" ? "text-danger" : "text-muted"}`}
+                    >
+                        <span aria-hidden="true">
+                            {t(`tree.saveStatusShort.${sync.status}`)}
+                        </span>
+                        <span className="sr-only">
+                            {t(`tree.saveStatus.${sync.status}`)}
+                        </span>
+                    </span>
+                    <Button
+                        variant="tertiary"
+                        size="sm"
+                        isIconOnly
+                        aria-label={t("tree.saveSettings")}
+                        title={t("tree.saveSettings")}
+                        className="size-7 min-w-7 text-muted"
+                        onPress={() => {
+                            void sync.save();
+                        }}
+                        isDisabled={sync.isPending || sync.status === "loading"}
+                        isPending={sync.status === "saving"}
+                    >
+                        <FloppyDisk className="size-4" />
+                    </Button>
+                </div>
             </div>
             <Toggle
                 label={t("profit.sameCity")}

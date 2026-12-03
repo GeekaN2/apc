@@ -122,6 +122,14 @@
             "saving": "Saving to your account…",
             "saved": "Saved to your account.",
             "error": "Could not save settings. Click Save settings to retry."
+        },
+        "saveStatusShort": {
+            "local": "In browser",
+            "loading": "Loading…",
+            "unsaved": "Changed",
+            "saving": "Saving…",
+            "saved": "Saved",
+            "error": "Error"
         }
     },
     "prices": {
