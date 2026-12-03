@@ -9,24 +9,15 @@ import {
 } from "@apc/calc";
 import { useMemo } from "react";
 import { useAverages, usePrices } from "../../api/prices";
-import { type City, type CraftingCity, clusterIdOf } from "../../catalog/catalog";
+import { clusterIdOf } from "../../catalog/catalog";
 import { type PriceGroup, createPriceBook } from "../../prices/priceBook";
 import { useManualPrices } from "../../store/manualPrices";
+import { type CraftCities, isRefined, resourceBuyCity } from "../../prices/craftCities";
 import type { ProfitTableCell } from "../ProfitTable/ProfitTable";
 
 export type CraftCell = FamilyCell & ProfitTableCell;
 
-/** Where each kind of thing is bought and sold */
-export interface CraftCities {
-    sell: City;
-    /** The city bonus */
-    craft: CraftingCity;
-    /** Refined resources */
-    resources: City;
-    /** Everything else a recipe takes */
-    components: City;
-    journals: City;
-}
+export type { CraftCities } from "../../prices/craftCities";
 
 export interface CraftParams {
     useFocus: boolean;
@@ -39,11 +30,6 @@ export interface CraftParams {
     useJournals: boolean;
     /** Qualities whose prices are merged into the sale price */
     qualities: readonly number[];
-}
-
-/** Refined resources are bought in their city, everything else with the components */
-function isRefined(catalog: Catalog, marketId: string): boolean {
-    return catalog.item(marketId.split("@")[0]!)?.shopSubcategory1 === "refinedresources";
 }
 
 /** Prices and profit of every tier and enchantment level of a family */
@@ -61,7 +47,13 @@ export function useFamilyCraft(
     );
     const prices = usePrices(
         marketIds,
-        [cities.sell, cities.resources, cities.components, cities.journals],
+        [
+            cities.sell,
+            cities.resources,
+            cities.components,
+            cities.journals,
+            ...Object.values(cities.resourceCities ?? {}),
+        ],
         params.qualities,
     );
     const productIds = useMemo(
@@ -90,8 +82,7 @@ export function useFamilyCraft(
             premium: params.premium,
             now,
         });
-        const buyCity = (marketId: string) =>
-            isRefined(data, marketId) ? cities.resources : cities.components;
+        const buyCity = (marketId: string) => resourceBuyCity(data, marketId, cities);
         const products = new Set(productIds);
         const isJournal = (marketId: string) =>
             /_JOURNAL_.+_(EMPTY|FULL)$/.test(marketId);
@@ -162,7 +153,7 @@ export function useFamilyCraft(
                     .filter((id) => isRefined(data, id))
                     .map((marketId) => ({
                         marketId,
-                        market: book.marketBuy(marketId, cities.resources),
+                        market: book.marketBuy(marketId, buyCity(marketId)),
                     })),
             },
             {

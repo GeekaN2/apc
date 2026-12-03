@@ -16,6 +16,8 @@ export interface TreeSettings {
     /** One city for buying, crafting and selling */
     sameCity: boolean;
     cities: TreeCities;
+    /** Buying cities by material, e.g. PLANKS or METALBAR, across tiers. */
+    resourceCities: Record<string, CraftingCity>;
     useFocus: boolean;
     premium: boolean;
     /** Station fee per 100 nutrition */
@@ -33,6 +35,7 @@ export const TREE_SETTINGS_VERSION = 2;
 
 export const DEFAULT_TREE_SETTINGS: TreeSettings = {
     sameCity: true,
+    resourceCities: {},
     cities: {
         sell: "Caerleon",
         craft: "Caerleon",
@@ -159,6 +162,16 @@ function fromLegacy(legacy: Json): TreeSettings {
 function fromCurrent(value: Json): TreeSettings {
     const base = DEFAULT_TREE_SETTINGS;
     const cities = isObject(value.cities) ? value.cities : {};
+    const resourceCities: Record<string, CraftingCity> = {};
+
+    if (isObject(value.resourceCities)) {
+        for (const [key, valueCity] of Object.entries(value.resourceCities)) {
+            const validCity = craftingCity(valueCity);
+            if (/^[A-Z][A-Z0-9_]*$/.test(key) && validCity) {
+                resourceCities[key] = validCity;
+            }
+        }
+    }
 
     return {
         ...base,
@@ -172,6 +185,7 @@ function fromCurrent(value: Json): TreeSettings {
             qualities: qualities(value.qualities),
         }),
         ownReturnRate: number(value.ownReturnRate, 0, 99),
+        resourceCities,
         cities: citiesOf(
             {
                 sell: city(cities.sell),

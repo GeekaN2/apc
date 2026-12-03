@@ -5,6 +5,8 @@ import {
     DEFAULT_TREE_SETTINGS,
     type TreeCities,
     type TreeSettings,
+    TREE_SETTINGS_VERSION,
+    treeSettingsFromServer,
 } from "./treeSettings";
 
 /** What is shown: crafting station, group of items and item family */
@@ -66,6 +68,18 @@ export const useTreeStore = create<TreeState>()(
         }),
         {
             name: "apc-tree",
+            merge: (persisted, current) => {
+                const saved = persisted as Partial<TreeState> | undefined;
+                return {
+                    ...current,
+                    ...saved,
+                    settings:
+                        treeSettingsFromServer({
+                            version: TREE_SETTINGS_VERSION,
+                            ...saved?.settings,
+                        }) ?? current.settings,
+                };
+            },
             partialize: (state) => ({
                 category: state.category,
                 subcategory: state.subcategory,

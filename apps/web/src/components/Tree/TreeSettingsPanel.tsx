@@ -1,18 +1,39 @@
-import { Label, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { Button, Label, ToggleButton, ToggleButtonGroup } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import { CITIES, CRAFTING_CITIES } from "../../catalog/catalog";
 import { useTreeStore } from "../../store/tree";
+import type { useTreeSettingsSync } from "../../store/useTreeSettingsSync";
 import { CitySelect, NumberInput, Toggle } from "../SettingsControls/SettingsControls";
 
 const QUALITIES = ["1", "2", "3", "4", "5"] as const;
 
-export const TreeSettingsPanel: React.FC = () => {
+export const TreeSettingsPanel: React.FC<{
+    resourceKinds: readonly string[];
+    sync: ReturnType<typeof useTreeSettingsSync>;
+}> = ({ resourceKinds, sync }) => {
     const { t } = useTranslation();
     const { settings, update, setCity } = useTreeStore();
     const { cities } = settings;
 
     return (
         <section className="flex flex-col gap-4" aria-label={t("profit.settings")}>
+            <div className="flex flex-col gap-1.5">
+                <Button
+                    onPress={() => {
+                        void sync.save();
+                    }}
+                    isDisabled={sync.isPending || sync.status === "loading"}
+                    isPending={sync.status === "saving"}
+                >
+                    {t("tree.saveSettings")}
+                </Button>
+                <p
+                    role="status"
+                    className={`text-xs ${sync.status === "error" ? "text-danger" : "text-muted"}`}
+                >
+                    {t(`tree.saveStatus.${sync.status}`)}
+                </p>
+            </div>
             <Toggle
                 label={t("profit.sameCity")}
                 isSelected={settings.sameCity}
@@ -51,6 +72,26 @@ export const TreeSettingsPanel: React.FC = () => {
                         cities={CRAFTING_CITIES}
                         onChange={(city) => setCity("resources", city)}
                     />
+                    {resourceKinds.map((resource) => (
+                        <CitySelect
+                            key={resource}
+                            label={t("tree.resourceCity", {
+                                resource: t(
+                                    `tree.resourceNames.${resource}` as "tree.resourceNames.PLANKS",
+                                ),
+                            })}
+                            value={settings.resourceCities[resource] ?? cities.resources}
+                            cities={CRAFTING_CITIES}
+                            onChange={(city) =>
+                                update({
+                                    resourceCities: {
+                                        ...settings.resourceCities,
+                                        [resource]: city,
+                                    },
+                                })
+                            }
+                        />
+                    ))}
                     <CitySelect
                         label={t("tree.componentsCity")}
                         value={cities.components}

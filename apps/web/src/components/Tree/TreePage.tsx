@@ -1,7 +1,7 @@
 import { Spinner } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import { useTreeStore } from "../../store/tree";
-import { useTreeSettingsSync } from "../../store/useTreeSettingsSync";
+import { useSavedTreeSettings } from "../../store/treeSettingsContext";
 import { CraftResult } from "../Craft/CraftResult";
 import { ItemPicker } from "./ItemPicker";
 import { TreeSettingsPanel } from "./TreeSettingsPanel";
@@ -13,7 +13,7 @@ export const TreePage: React.FC = () => {
     const crafts = useTreeStore((state) => state.settings.crafts);
     const select = useTreeStore((state) => state.select);
 
-    useTreeSettingsSync();
+    const settingsSync = useSavedTreeSettings();
 
     return (
         <div className="flex flex-col gap-5">
@@ -30,7 +30,10 @@ export const TreePage: React.FC = () => {
                 />
             )}
             <div className="grid items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
-                <TreeSettingsPanel />
+                <TreeSettingsPanel
+                    resourceKinds={tree.resourceKinds}
+                    sync={settingsSync}
+                />
                 <div className="flex min-w-0 flex-col gap-3">
                     {tree.family && tree.catalog ? (
                         <CraftResult

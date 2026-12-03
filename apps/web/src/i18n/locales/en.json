@@ -103,9 +103,26 @@
         "item": "Item",
         "chooseItem": "Choose an item",
         "recipe": "Recipe",
-        "resourcesCity": "Buy resources in",
+        "resourcesCity": "Default resource city",
         "componentsCity": "Buy artifacts and components in",
-        "journalsCity": "Journals in"
+        "journalsCity": "Journals in",
+        "resourceCity": "Buy {{resource}} in",
+        "resourceNames": {
+            "PLANKS": "planks",
+            "METALBAR": "metal bars",
+            "CLOTH": "cloth",
+            "LEATHER": "leather",
+            "STONEBLOCK": "stone blocks"
+        },
+        "saveSettings": "Save settings",
+        "saveStatus": {
+            "local": "Saved in this browser. Sign in to save to your account.",
+            "loading": "Loading saved settings…",
+            "unsaved": "Changes will be saved automatically.",
+            "saving": "Saving to your account…",
+            "saved": "Saved to your account.",
+            "error": "Could not save settings. Click Save settings to retry."
+        }
     },
     "prices": {
         "title": "Own prices",

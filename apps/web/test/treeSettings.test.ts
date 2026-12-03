@@ -84,10 +84,32 @@ describe("treeSettingsFromServer", () => {
     });
 
     it("reads back what it saves", () => {
-        const settings = { ...DEFAULT_TREE_SETTINGS, fee: 750, ownReturnRate: 40 };
+        const settings = {
+            ...DEFAULT_TREE_SETTINGS,
+            fee: 750,
+            ownReturnRate: 40,
+            resourceCities: { PLANKS: "Fort Sterling", METALBAR: "Thetford" } as const,
+        };
         const saved = JSON.parse(JSON.stringify(treeSettingsToServer(settings)));
 
         expect(saved.version).toBe(TREE_SETTINGS_VERSION);
         expect(treeSettingsFromServer(saved)).toEqual(settings);
+    });
+
+    it("loads existing settings without resource overrides and rejects invalid cities", () => {
+        expect(
+            treeSettingsFromServer({ version: 2, cities: { resources: "Lymhurst" } })
+                ?.resourceCities,
+        ).toEqual({});
+        expect(
+            treeSettingsFromServer({
+                version: 2,
+                resourceCities: {
+                    PLANKS: "Fort Sterling",
+                    METALBAR: "Black Market",
+                    CLOTH: "Unknown",
+                },
+            })?.resourceCities,
+        ).toEqual({ PLANKS: "Fort Sterling" });
     });
 });
