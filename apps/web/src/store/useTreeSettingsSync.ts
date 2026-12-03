@@ -52,11 +52,16 @@ export function useTreeSettingsSync() {
                   ? "loading"
                   : ("local" as SettingsSaveStatus),
         isPending,
-        save: async () => {
+        save: async (): Promise<"local" | "saved" | "error" | "cancelled"> => {
             if (userId) {
-                // Account errors are reported by the controller while it is active.
-                await sync.current?.save().catch(() => {});
-                return;
+                const controller = sync.current;
+                if (!controller) return "cancelled";
+                try {
+                    await controller.save();
+                    return sync.current === controller ? "saved" : "cancelled";
+                } catch {
+                    return sync.current === controller ? "error" : "cancelled";
+                }
             }
             try {
                 // Also flush explicitly to local storage when the button is used.
@@ -64,8 +69,10 @@ export function useTreeSettingsSync() {
                     settings: { ...settings },
                 }));
                 setState({ status: "local" });
+                return "local";
             } catch {
                 setState({ status: "error" });
+                return "error";
             }
         },
     };

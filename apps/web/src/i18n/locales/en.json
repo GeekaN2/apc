@@ -115,21 +115,10 @@
             "STONEBLOCK": "stone blocks"
         },
         "saveSettings": "Save settings",
-        "saveStatus": {
-            "local": "Saved in this browser. Sign in to save to your account.",
-            "loading": "Loading saved settings…",
-            "unsaved": "Changes will be saved automatically.",
-            "saving": "Saving to your account…",
-            "saved": "Saved to your account.",
-            "error": "Could not save settings. Click Save settings to retry."
-        },
-        "saveStatusShort": {
-            "local": "In browser",
-            "loading": "Loading…",
-            "unsaved": "Changed",
-            "saving": "Saving…",
-            "saved": "Saved",
-            "error": "Error"
+        "saveFeedback": {
+            "local": "Settings saved in this browser",
+            "saved": "Settings saved to your account",
+            "error": "Could not save settings. Try again."
         }
     },
     "prices": {

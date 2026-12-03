@@ -1,4 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
+import { Toast } from "@heroui/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router/dom";
@@ -14,6 +15,7 @@ createRoot(document.getElementById("root")!).render(
         <QueryClientProvider client={queryClient}>
             <TreeSettingsSyncProvider>
                 <RouterProvider router={router} />
+                <Toast.Provider placement="bottom" maxVisibleToasts={1} />
             </TreeSettingsSyncProvider>
         </QueryClientProvider>
     </StrictMode>,

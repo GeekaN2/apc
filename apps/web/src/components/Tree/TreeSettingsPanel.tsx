@@ -1,4 +1,4 @@
-import { Button, Label, ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { Button, Label, ToggleButton, ToggleButtonGroup, toast } from "@heroui/react";
 import { FloppyDisk } from "@gravity-ui/icons";
 import { useTranslation } from "react-i18next";
 import { CITIES, CRAFTING_CITIES } from "../../catalog/catalog";
@@ -24,26 +24,24 @@ export const TreeSettingsPanel: React.FC<{
                     className="flex min-w-0 items-center gap-1"
                     title={t("tree.saveSettings")}
                 >
-                    <span
-                        role="status"
-                        title={t(`tree.saveStatus.${sync.status}`)}
-                        className={`text-xs ${sync.status === "error" ? "text-danger" : "text-muted"}`}
-                    >
-                        <span aria-hidden="true">
-                            {t(`tree.saveStatusShort.${sync.status}`)}
-                        </span>
-                        <span className="sr-only">
-                            {t(`tree.saveStatus.${sync.status}`)}
-                        </span>
-                    </span>
                     <Button
                         variant="tertiary"
                         size="sm"
                         isIconOnly
                         aria-label={t("tree.saveSettings")}
-                        className="size-7 min-w-7 text-muted"
-                        onPress={() => {
-                            void sync.save();
+                        className={`size-7 min-w-7 ${sync.status === "error" ? "text-danger" : "text-muted"}`}
+                        onPress={async () => {
+                            const result = await sync.save();
+                            if (result === "cancelled") return;
+                            if (result === "error") {
+                                toast.danger(t("tree.saveFeedback.error"), {
+                                    timeout: 5000,
+                                });
+                            } else {
+                                toast.success(t(`tree.saveFeedback.${result}`), {
+                                    timeout: 3000,
+                                });
+                            }
                         }}
                         isDisabled={sync.isPending || sync.status === "loading"}
                         isPending={sync.status === "saving"}
